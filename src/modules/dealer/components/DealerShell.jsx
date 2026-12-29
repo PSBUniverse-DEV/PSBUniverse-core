@@ -10,21 +10,33 @@ import dealerPortalModule from "../index.js";
 import dealerMasterSetupModule from "@/modules/admin/dealer-master-setup/index.js";
 
 const ACCOUNT_NAV = [
-  { key: "overview", label: "Overview" },
-  { key: "company", label: "Company" },
+  { key: "company", label: "Company profile" },
   { key: "contacts", label: "Contacts" },
-  { key: "address", label: "Address" },
+  { key: "address", label: "Business address" },
   { key: "security", label: "Login & security" },
+];
+
+const WORKSPACE_NAV = [
+  { key: "overview", label: "Overview" },
+  { key: "projects", label: "Projects" },
 ];
 
 // Planned sections. Shown so dealers know they are coming; not selectable yet.
 const LATER_NAV = ["Quotes", "Invoices", "Documents"];
 
+const SECTION_LABELS = {
+  overview: "Overview",
+  company: "Company profile",
+  contacts: "Contacts",
+  address: "Business address",
+  security: "Login & security",
+  projects: "Projects",
+  support: "Contact PSB",
+};
+
 /**
- * Frame for the signed-in dealer area: one full-height sidebar (brand, dealer
- * identity, navigation, sign-out) beside the selected section. There is no top
- * bar. `active` is the current section key and `onSelect(key)` switches
- * section; nothing here navigates to another page except Logout.
+ * Frame for the signed-in dealer area. `active` is the current section key and
+ * `onSelect(key)` switches sections; nothing here navigates except Logout.
  */
 export default function DealerShell({ dealer, username, staff = null, supportEmail = "", active, onSelect, children }) {
   const [signingOut, setSigningOut] = useState(false);
@@ -64,6 +76,21 @@ export default function DealerShell({ dealer, username, staff = null, supportEma
           </div>
         </div>
 
+        <nav className="dp-nav" aria-label="Workspace">
+          <div className="dp-nav-title">Workspace</div>
+          {WORKSPACE_NAV.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={`dp-nav-item${active === item.key ? " is-active" : ""}`}
+              aria-current={active === item.key ? "page" : undefined}
+              onClick={() => onSelect?.(item.key)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
         <nav className="dp-nav" aria-label="Account sections">
           <div className="dp-nav-title">Account</div>
           {ACCOUNT_NAV.map((item) => (
@@ -81,14 +108,6 @@ export default function DealerShell({ dealer, username, staff = null, supportEma
 
         <nav className="dp-nav" aria-label="Business">
           <div className="dp-nav-title">Business</div>
-          <button
-            type="button"
-            className={`dp-nav-item${active === "projects" ? " is-active" : ""}`}
-            aria-current={active === "projects" ? "page" : undefined}
-            onClick={() => onSelect?.("projects")}
-          >
-            Projects
-          </button>
           {LATER_NAV.map((label) => (
             <span key={label} className="dp-nav-item is-later">
               {label} <span className="dp-nav-tag">Locked</span>
@@ -118,6 +137,20 @@ export default function DealerShell({ dealer, username, staff = null, supportEma
       </aside>
 
       <div className="dp-main dp-content">
+        <header className="dp-topbar">
+          <div className="dp-crumbs">
+            <span>Dealer Portal</span>
+            <span aria-hidden="true">›</span>
+            <strong>{SECTION_LABELS[active] || "Overview"}</strong>
+          </div>
+          <div className="dp-top-actions">
+            <button type="button" className="dp-help-link" onClick={() => onSelect?.("support")}>
+              Need help?
+            </button>
+            <span className="dp-top-divider" aria-hidden="true" />
+            <span className="dp-top-username">{username}</span>
+          </div>
+        </header>
         {staff ? (
           <div className="dp-staff-bar" role="status">
             <span>

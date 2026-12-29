@@ -88,6 +88,7 @@ export default function DealerAccountWorkspace({
           creditLimitText={creditLimitText}
           dealerSinceText={dealerSinceText}
           lastLoginText={lastLoginText}
+          projects={projects}
           psbContact={psbContact}
         />
       </div>

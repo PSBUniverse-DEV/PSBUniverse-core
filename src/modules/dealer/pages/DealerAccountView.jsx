@@ -13,115 +13,177 @@ function Detail({ label, value, mono = false }) {
   );
 }
 
-/** Overview: profile checklist, summary cards and account facts. */
-export default function DealerAccountView({ dealer, creditLimitText, dealerSinceText, lastLoginText, psbContact = null }) {
+export default function DealerAccountView({
+  dealer,
+  creditLimitText,
+  dealerSinceText,
+  lastLoginText,
+  projects = [],
+  psbContact = null,
+}) {
   const items = PROFILE_CHECKLIST.map((item) => ({ ...item, done: hasText(dealer?.[item.key]) }));
   const doneCount = items.filter((item) => item.done).length;
-  const missing = items.filter((item) => !item.done);
+  const missingCount = items.length - doneCount;
   const percent = Math.round((doneCount / items.length) * 100);
   const cityLine = [show(dealer?.city), [show(dealer?.state), show(dealer?.postal_code)].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const projectRecords = Array.isArray(projects) ? projects : [];
+  const greeting = show(dealer?.contact_person) || show(dealer?.dealer_name) || "there";
 
   return (
-    <section className="dp-page">
-      <div className="dp-page-head">
+    <section className="dp-page dp-overview">
+      <div className="dp-page-head dp-welcome">
         <div>
-          <h1>Account overview</h1>
-          <p>Everything PSB has on file for your dealership. Keep it current so quotes, paperwork and deliveries go to the right place.</p>
+          <div className="dp-eyebrow">Dealer workspace</div>
+          <h1>Welcome, {greeting}</h1>
+          <p>Review your account, keep your company details current, and stay up to date with your projects.</p>
         </div>
-        <div className="dp-actions">
-          <a href="#security" className="dp-btn">Change password</a>
-          <a href="#company" className="dp-btn dp-btn-primary">Edit account</a>
-        </div>
+        <a href="#company" className="dp-btn dp-btn-primary">Edit company profile</a>
       </div>
 
-      <div className="dp-split">
-        <div className="dp-stack">
-          <div className="dp-panel">
+      <section className="dp-status-banner" aria-label="Account status">
+        <span className="dp-status-check" aria-hidden="true">✓</span>
+        <div className="dp-status-copy">
+          <strong>Your dealer account is active</strong>
+          <p>Your account is ready to work with PSB. Keep your contact details current for quotes and delivery updates.</p>
+        </div>
+        <span className="dp-status-badge">Active</span>
+      </section>
+
+      <div className="dp-metrics" aria-label="Account summary">
+        <a className="dp-metric" href="#company">
+          <span className="dp-metric-label">Profile completion</span>
+          <strong className="dp-metric-value">{percent}%</strong>
+          <span className="dp-metric-foot">{missingCount ? `${missingCount} ${missingCount === 1 ? "item" : "items"} to complete` : "Profile complete"}</span>
+        </a>
+        <a className="dp-metric" href="#projects">
+          <span className="dp-metric-label">Projects</span>
+          <strong className="dp-metric-value">{projectRecords.length}</strong>
+          <span className="dp-metric-foot">Linked to your account</span>
+        </a>
+        <a className="dp-metric" href="#company">
+          <span className="dp-metric-label">Credit limit</span>
+          <strong className="dp-metric-value dp-mono">{creditLimitText || "Not set"}</strong>
+          <span className="dp-metric-foot">Managed by your PSB contact</span>
+        </a>
+        <a className="dp-metric" href="#security">
+          <span className="dp-metric-label">Last sign-in</span>
+          <strong className="dp-metric-value">{lastLoginText || "--"}</strong>
+          <span className="dp-metric-foot">Central Time (Dallas)</span>
+        </a>
+      </div>
+
+      <div className="dp-overview-grid">
+        <div className="dp-overview-column">
+          <section className="dp-panel">
             <div className="dp-panel-head">
               <div>
-                <h2>{missing.length ? "Finish your profile" : "Your profile is complete"}</h2>
-                <p>{doneCount} of {items.length} details filled in</p>
+                <h2>{missingCount ? "Complete your profile" : "Your profile is complete"}</h2>
+                <p>A complete profile helps PSB send quotes and paperwork to the right place.</p>
               </div>
-              {missing.length ? <span className="dp-pill dp-pill-warn">{missing.length} missing</span> : <span className="dp-pill dp-pill-good">Complete</span>}
+              <a href="#company" className="dp-link">Review profile</a>
             </div>
-            <div className="dp-panel-body dp-stack">
-              <div className="dp-meter" role="img" aria-label={`Profile ${percent} percent complete`}><span style={{ width: `${percent}%` }} /></div>
-              {missing.length ? (
-                <ul className="dp-todo">
-                  {missing.map((item) => (
-                    <li key={item.key}>
-                      <span className="dp-todo-label"><span className="dp-tick" />{item.label}</span>
-                      <a href={item.href} className="dp-link">Add</a>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+            <div className="dp-panel-body">
+              <div className="dp-profile-summary">
+                <div
+                  className="dp-progress-ring"
+                  role="img"
+                  aria-label={`Profile ${percent} percent complete`}
+                  style={{ "--profile-percent": `${percent}%` }}
+                >
+                  <span>{percent}%</span>
+                </div>
+                <div>
+                  <strong>{missingCount ? "You’re close to being all set" : "Your profile is up to date"}</strong>
+                  <p>{missingCount ? `${missingCount} ${missingCount === 1 ? "detail still needs" : "details still need"} your attention.` : "All profile details are filled in."}</p>
+                </div>
+              </div>
+              <div className="dp-progress-track" aria-hidden="true"><span style={{ width: `${percent}%` }} /></div>
+              <ul className="dp-checklist">
+                {items.map((item) => (
+                  <li key={item.key} className={item.done ? "" : "is-todo"}>
+                    <a href={item.href}>
+                      <span className="dp-check-dot" aria-hidden="true">{item.done ? "✓" : "!"}</span>
+                      <span>{item.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          </section>
 
-          <div className="dp-panel">
-            <div className="dp-panel-head"><h2>Company</h2>            <a href="#company" className="dp-link">Edit</a></div>            <div className="dp-panel-body">
-              <dl className="dp-kv">
+          <section className="dp-panel">
+            <div className="dp-panel-head">
+              <div>
+                <h2>Recent projects</h2>
+                <p>A quick look at work connected to your dealership.</p>
+              </div>
+              <a href="#projects" className="dp-link">View all</a>
+            </div>
+            {projectRecords.length === 0 ? (
+              <p className="dp-overview-empty">No projects are linked to your dealership yet.</p>
+            ) : (
+              <ul className="dp-overview-projects">
+                {projectRecords.slice(0, 3).map((record) => (
+                  <li key={record.key}>
+                    <div className="dp-overview-project-main">
+                      <strong>{record.title}</strong>
+                      <span>{[record.recordLabel, record.location, record.reference ? `Invoice ${record.reference}` : ""].filter(Boolean).join(" · ") || "Project record"}</span>
+                    </div>
+                    <div className="dp-overview-project-side">
+                      {record.status ? <span className="dp-project-status">{record.status}</span> : null}
+                      {record.dateText ? <span>{record.dateText}</span> : null}
+                      {record.amountText ? <strong className="dp-mono">{record.amountText}</strong> : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside className="dp-overview-column">
+          <section className="dp-panel">
+            <div className="dp-panel-head">
+              <div>
+                <h2>Company snapshot</h2>
+                <p>The key details on your account.</p>
+              </div>
+              <a href="#company" className="dp-link">Edit</a>
+            </div>
+            <div className="dp-panel-body">
+              <dl className="dp-facts">
                 <Detail label="Dealer name" value={show(dealer?.dealer_name)} />
                 <Detail label="Dealer code" value={show(dealer?.dealer_code)} mono />
-                <Detail label="Tax ID" value={show(dealer?.tax_id)} />
                 <Detail label="Payment terms" value={show(dealer?.payment_terms)} />
+                <Detail label="Dealer since" value={dealerSinceText || null} />
+                <Detail label="Business address" value={cityLine || null} />
               </dl>
             </div>
-          </div>
+          </section>
 
-          <div className="dp-grid-2">
-            <div className="dp-panel">
-              <div className="dp-panel-head"><h2>Primary contact</h2>              <a href="#contacts" className="dp-link">Edit</a></div>              <div className="dp-panel-body">
-                <dl className="dp-kv is-single">
-                  <Detail label="Contact person" value={show(dealer?.contact_person)} />
-                  <Detail label="Email" value={show(dealer?.email)} />
-                  <Detail label="Phone" value={show(dealer?.phone)} mono />
-                </dl>
+          <section className="dp-panel">
+            <div className="dp-panel-head">
+              <div>
+                <h2>Your PSB contact</h2>
+                <p>Your direct connection to our team.</p>
               </div>
+              <a href="#support" className="dp-link">Details</a>
             </div>
-            <div className="dp-panel">
-              <div className="dp-panel-head"><h2>Address</h2>              <a href="#address" className="dp-link">Edit</a></div>              <div className="dp-panel-body">
-                <dl className="dp-kv is-single">
-                  <Detail label="Street" value={[show(dealer?.address_line1), show(dealer?.address_line2)].filter(Boolean).join(", ") || null} />
-                  <Detail label="City, state, ZIP" value={cityLine || null} />
-                  <Detail label="Country" value={show(dealer?.country)} />
-                </dl>
+            <div className="dp-panel-body">
+              <div className="dp-contact-card">
+                <strong>{psbContact?.name || "Premium Steel Buildings Inc."}</strong>
               </div>
+              <div className="dp-contact-details">
+                <div><span>Email</span><strong>{psbContact?.email || "--"}</strong></div>
+                <div><span>Phone</span><strong className="dp-mono">{psbContact?.phone || "--"}</strong></div>
+              </div>
+              <p className="dp-support-note">
+                For password help or account changes, contact your PSB representative and mention dealer code{" "}
+                <strong className="dp-mono">{dealer?.dealer_code || "--"}</strong>.
+              </p>
             </div>
-          </div>
-        </div>
-
-        <div className="dp-stack">
-          <div className="dp-panel">
-            <div className="dp-stat">
-              <div className="dp-stat-label">Account status</div>
-              <div className="dp-stat-value">Active</div>
-              {dealerSinceText ? <div className="dp-stat-note">Dealer since {dealerSinceText}</div> : null}
-            </div>
-          </div>
-          <div className="dp-panel">
-            <div className="dp-stat">
-              <div className="dp-stat-label">Credit limit</div>
-              <div className="dp-stat-value dp-mono">{creditLimitText || "Not set"}</div>
-              <div className="dp-stat-note">Set by PSB. Ask your PSB contact to review it.</div>
-            </div>
-          </div>
-          <div className="dp-panel">
-            <div className="dp-stat">
-              <div className="dp-stat-label">Last sign-in</div>
-              <div className="dp-stat-value">{lastLoginText || "--"}</div>
-              <div className="dp-stat-note">Central Time (Dallas)</div>
-            </div>
-          </div>
-          <div className="dp-panel">
-            <div className="dp-panel-head"><h2>Your PSB contact</h2></div>
-            <div className="dp-panel-body dp-stack">
-              <div className="dp-contact"><span>Email</span><strong>{psbContact?.email || "--"}</strong></div>
-              <div className="dp-contact"><span>Phone</span><strong className="dp-mono">{psbContact?.phone || "--"}</strong></div>
-            </div>
-          </div>
-        </div>
+          </section>
+        </aside>
       </div>
     </section>
   );
